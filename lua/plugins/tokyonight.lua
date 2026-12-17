@@ -5,7 +5,7 @@ return {
     opts = {
         -- TokyoNight configuration options  
         style = "night", -- The theme comes in different styles: storm, night, moon, day
-        transparent = false, -- Disable transparency for better color control
+        transparent = false, -- Use the theme's own background (opaque)
         terminal_colors = false, -- Let terminal handle colors for better consistency
         styles = {
             -- Style to be applied to different syntax groups
@@ -13,6 +13,9 @@ return {
             keywords = { italic = true },
             functions = {},
             variables = {},
+            -- Make floating windows and sidebars transparent too
+            sidebars = "transparent",
+            floats = "transparent",
         },
         sidebars = { "qf", "vista_kind", "packer" },
         day_brightness = 0.3, -- Adjusts the brightness of the colors of the **Day** style. Number between 0 and 1, from dull to vibrant colors
@@ -40,9 +43,4 @@ return {
             }
         end,
     },
-    config = function(_, opts)
-        require("tokyonight").setup(opts)
-        -- Load the theme that matches the style setting
-        vim.cmd("colorscheme tokyonight-" .. opts.style)
-    end,
 }

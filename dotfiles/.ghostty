@@ -1,5 +1,5 @@
 font-family = "JetBrainsMono Nerd Font"
-font-size = 2
+font-size = 14
 font-thicken = true
 window-colorspace = display-p3
 term = xterm-256color
@@ -9,3 +9,4 @@ cursor-style = bar
 cursor-style-blink = false
 cursor-text = #ffffff
 theme = TokyoNight Night
+background-opacity = 1.0

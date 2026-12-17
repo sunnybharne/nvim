@@ -88,7 +88,7 @@ return {
             },
           },
           icons = {
-            webdev_colors = true,
+            web_devicons = { file = { color = false } },
             git_placement = "before",
             padding = " ",
             symlink_arrow = " ➛ ",

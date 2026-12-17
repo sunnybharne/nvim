@@ -8,25 +8,10 @@ return {
     config = function()
       local lualine = require("lualine")
 
-      -- Get the colors from the tokyonight theme
-      local colors = {
-        bg = "#1a1b26",
-        fg = "#a9b1d6",
-        yellow = "#e0af68",
-        cyan = "#7dcfff",
-        darkblue = "#081633",
-        green = "#9ece6a",
-        orange = "#ff9e64",
-        violet = "#9d7cd8",
-        magenta = "#bb9af7",
-        blue = "#7aa2f7",
-        red = "#f7768e",
-      }
-
       lualine.setup({
         options = {
           icons_enabled = true,
-          theme = "tokyonight",
+          theme = "auto",
           component_separators = { left = "", right = "" },
           section_separators = { left = "", right = "" },
           disabled_filetypes = {
@@ -46,7 +31,7 @@ return {
           lualine_a = { "mode" },
           lualine_b = { "branch", "diff", "diagnostics" },
           lualine_c = { "filename" },
-          lualine_x = { "encoding", "fileformat", "filetype" },
+          lualine_x = { "encoding", "fileformat", { "filetype", colored = false } },
           lualine_y = { "progress" },
           lualine_z = { 
             function()

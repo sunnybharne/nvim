@@ -26,7 +26,7 @@ return {
       -- These colors can be customized to your preference
       vim.cmd([[
         highlight default link IndentLine Comment
-        highlight default IndentLineCurrent guifg=#7aa2f7 gui=nocombine
+        highlight default link IndentLineCurrent CursorLineNr
       ]])
     end,
   },

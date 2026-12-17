@@ -6,10 +6,14 @@ return {
     config = function()
       local null_ls = require("null-ls")
       local builtins = null_ls.builtins
-      local utils = require("null-ls.utils")
 
       local function has_exe(exe)
         return vim.fn.executable(exe) == 1
+      end
+
+      local function has_builtin(method, name)
+        local path = string.format("lua/null-ls/builtins/%s/%s.lua", method, name)
+        return #vim.api.nvim_get_runtime_file(path, false) > 0
       end
 
       local sources = {
@@ -34,7 +38,7 @@ return {
       if has_exe("autopep8") then
         table.insert(sources, builtins.formatting.autopep8)
       end
-      if has_exe("flake8") then
+      if has_exe("flake8") and has_builtin("diagnostics", "flake8") then
         table.insert(sources, builtins.diagnostics.flake8)
       end
       if has_exe("pylint") then
@@ -85,5 +89,3 @@ return {
     end,
   },
 }
-
-
