@@ -89,11 +89,6 @@ return {
             ["<C-y>"] = "YankSelected",
             ["<C-e>"] = "GoToFile",
             ["<C-b>"] = "ShowRefs",
-            ["<C-n>"] = "Command",
-            ["<C-p>"] = "Command",
-            ["<C-m>"] = "Command",
-            ["<C-c>"] = "Command",
-            ["<C-f>"] = "Command",
           },
         },
       })

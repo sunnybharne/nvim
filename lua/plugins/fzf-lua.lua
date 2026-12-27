@@ -4,42 +4,43 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     cmd = "FzfLua",
     keys = {
+      -- Namespaced under <leader>F* to avoid colliding with Telescope's <leader>f* bindings
       -- File pickers
-      { "<leader>ff", "<cmd>FzfLua files<cr>", desc = "Find files (fzf)" },
-      { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files (fzf)" },
-      { "<leader>fb", "<cmd>FzfLua buffers<cr>", desc = "Buffers (fzf)" },
+      { "<leader>Ff", "<cmd>FzfLua files<cr>", desc = "Find files (fzf)" },
+      { "<leader>Fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files (fzf)" },
+      { "<leader>Fb", "<cmd>FzfLua buffers<cr>", desc = "Buffers (fzf)" },
 
       -- Search
-      { "<leader>fg", "<cmd>FzfLua live_grep<cr>", desc = "Live grep (fzf)" },
-      { "<leader>fw", "<cmd>FzfLua grep_cword<cr>", desc = "Grep word under cursor (fzf)" },
-      { "<leader>fW", "<cmd>FzfLua grep_cWORD<cr>", desc = "Grep WORD under cursor (fzf)" },
-      { "<leader>fv", "<cmd>FzfLua grep_visual<cr>", desc = "Grep visual selection (fzf)", mode = "v" },
+      { "<leader>Fs", "<cmd>FzfLua live_grep<cr>", desc = "Live grep (fzf)" },
+      { "<leader>Fw", "<cmd>FzfLua grep_cword<cr>", desc = "Grep word under cursor (fzf)" },
+      { "<leader>FW", "<cmd>FzfLua grep_cWORD<cr>", desc = "Grep WORD under cursor (fzf)" },
+      { "<leader>Fv", "<cmd>FzfLua grep_visual<cr>", desc = "Grep visual selection (fzf)", mode = "v" },
 
       -- Git
-      { "<leader>fgc", "<cmd>FzfLua git_commits<cr>", desc = "Git commits (fzf)" },
-      { "<leader>fgb", "<cmd>FzfLua git_branches<cr>", desc = "Git branches (fzf)" },
-      { "<leader>fgs", "<cmd>FzfLua git_status<cr>", desc = "Git status (fzf)" },
+      { "<leader>Fgc", "<cmd>FzfLua git_commits<cr>", desc = "Git commits (fzf)" },
+      { "<leader>Fgb", "<cmd>FzfLua git_branches<cr>", desc = "Git branches (fzf)" },
+      { "<leader>Fgs", "<cmd>FzfLua git_status<cr>", desc = "Git status (fzf)" },
 
       -- LSP
-      { "<leader>fld", "<cmd>FzfLua lsp_definitions<cr>", desc = "LSP definitions (fzf)" },
-      { "<leader>flr", "<cmd>FzfLua lsp_references<cr>", desc = "LSP references (fzf)" },
-      { "<leader>fli", "<cmd>FzfLua lsp_implementations<cr>", desc = "LSP implementations (fzf)" },
-      { "<leader>fls", "<cmd>FzfLua lsp_document_symbols<cr>", desc = "LSP symbols (fzf)" },
-      { "<leader>flw", "<cmd>FzfLua lsp_workspace_symbols<cr>", desc = "LSP workspace symbols (fzf)" },
-      { "<leader>fla", "<cmd>FzfLua lsp_code_actions<cr>", desc = "LSP code actions (fzf)" },
+      { "<leader>Fld", "<cmd>FzfLua lsp_definitions<cr>", desc = "LSP definitions (fzf)" },
+      { "<leader>Flr", "<cmd>FzfLua lsp_references<cr>", desc = "LSP references (fzf)" },
+      { "<leader>Fli", "<cmd>FzfLua lsp_implementations<cr>", desc = "LSP implementations (fzf)" },
+      { "<leader>Fls", "<cmd>FzfLua lsp_document_symbols<cr>", desc = "LSP symbols (fzf)" },
+      { "<leader>Flw", "<cmd>FzfLua lsp_workspace_symbols<cr>", desc = "LSP workspace symbols (fzf)" },
+      { "<leader>Fla", "<cmd>FzfLua lsp_code_actions<cr>", desc = "LSP code actions (fzf)" },
 
       -- Misc
-      { "<leader>fh", "<cmd>FzfLua help_tags<cr>", desc = "Help tags (fzf)" },
-      { "<leader>fk", "<cmd>FzfLua keymaps<cr>", desc = "Keymaps (fzf)" },
-      { "<leader>fc", "<cmd>FzfLua commands<cr>", desc = "Commands (fzf)" },
-      { "<leader>fC", "<cmd>FzfLua colorschemes<cr>", desc = "Colorschemes (fzf)" },
-      { "<leader>f:", "<cmd>FzfLua command_history<cr>", desc = "Command history (fzf)" },
-      { "<leader>f/", "<cmd>FzfLua search_history<cr>", desc = "Search history (fzf)" },
-      { "<leader>fm", "<cmd>FzfLua marks<cr>", desc = "Marks (fzf)" },
-      { "<leader>fj", "<cmd>FzfLua jumps<cr>", desc = "Jumps (fzf)" },
+      { "<leader>Fh", "<cmd>FzfLua help_tags<cr>", desc = "Help tags (fzf)" },
+      { "<leader>Fk", "<cmd>FzfLua keymaps<cr>", desc = "Keymaps (fzf)" },
+      { "<leader>Fc", "<cmd>FzfLua commands<cr>", desc = "Commands (fzf)" },
+      { "<leader>FC", "<cmd>FzfLua colorschemes<cr>", desc = "Colorschemes (fzf)" },
+      { "<leader>F:", "<cmd>FzfLua command_history<cr>", desc = "Command history (fzf)" },
+      { "<leader>F/", "<cmd>FzfLua search_history<cr>", desc = "Search history (fzf)" },
+      { "<leader>Fm", "<cmd>FzfLua marks<cr>", desc = "Marks (fzf)" },
+      { "<leader>Fj", "<cmd>FzfLua jumps<cr>", desc = "Jumps (fzf)" },
 
       -- Resume
-      { "<leader>f.", "<cmd>FzfLua resume<cr>", desc = "Resume last picker (fzf)" },
+      { "<leader>F.", "<cmd>FzfLua resume<cr>", desc = "Resume last picker (fzf)" },
     },
     opts = function()
       return {

@@ -21,8 +21,14 @@ return {
         "<leader>bm",
         function()
           local tab_nr = vim.fn.input("Move buffer to tab: ")
-          if tab_nr ~= "" then
-            vim.cmd("ScopeMoveBuf " .. tab_nr)
+          if tab_nr == "" then
+            return
+          end
+          local n = tonumber(tab_nr)
+          if n and n >= 1 and math.floor(n) == n then
+            vim.cmd.ScopeMoveBuf(tostring(n))
+          else
+            vim.notify("Invalid tab number: " .. tab_nr, vim.log.levels.WARN)
           end
         end,
         desc = "Move buffer to tab",

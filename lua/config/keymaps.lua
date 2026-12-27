@@ -47,33 +47,22 @@ vim.keymap.set("n", "<leader>w<", "<C-w>5<", { desc = "Decrease width" })
 vim.keymap.set("n", "<leader>w+", "<C-w>5+", { desc = "Increase height" })
 vim.keymap.set("n", "<leader>w-", "<C-w>5-", { desc = "Decrease height" })
 
--- Smart quit keybindings for Neo-tree scenarios
+-- Smart quit keybindings (handles NvimTree)
 vim.keymap.set("n", "<Leader>q", function()
-  -- Check if Neo-tree is open
-  local neo_tree_open = false
-  for _, win in ipairs(vim.api.nvim_list_wins()) do
-    local buf = vim.api.nvim_win_get_buf(win)
-    local buf_name = vim.api.nvim_buf_get_name(buf)
-    if string.find(buf_name, "neo%-tree") then
-      neo_tree_open = true
-      break
+  pcall(function()
+    local api = require("nvim-tree.api")
+    if api.tree.is_visible() then
+      api.tree.close()
     end
-  end
-
-  if neo_tree_open then
-    -- Close Neo-tree first, then quit the current buffer
-    vim.cmd("Neotree close")
-    vim.cmd("q")
-  else
-    -- Just quit the current buffer
-    vim.cmd("q")
-  end
-end, { desc = "Smart quit (handles Neo-tree)" })
+  end)
+  vim.cmd("q")
+end, { desc = "Smart quit (closes NvimTree)" })
 
 vim.keymap.set("n", "<Leader>Q", function()
-  -- Force quit everything including Neo-tree
-  vim.cmd("Neotree close")
-  vim.cmd("q!")
+  pcall(function()
+    require("nvim-tree.api").tree.close()
+  end)
+  vim.cmd("qa!")
 end, { desc = "Force quit everything" })
 
 -- Reserve <Leader>e for NvimTree (set in plugin config)
@@ -83,11 +72,37 @@ vim.keymap.set("n", "<Leader>pr", ":Telescope projects<CR>", { desc = "Open proj
 vim.keymap.set("n", "<Leader>pR", ":ProjectRoot<CR>", { desc = "Change to project root" })
 -- Removed <Leader>f mapping - conflicts with telescope <leader>ff, <leader>fg, etc.
 -- Telescope keymaps are defined in telescope.lua plugin config
---
--- neogit key maps
+
+-- Git helper: stage all, amend last commit, and push sequentially with error checks
 vim.keymap.set("n", "<leader>ga", function()
-  vim.system({ "git", "add", "." }, { text = true })
-  vim.system({ "git", "commit", "--amend", "--no-edit" }, { text = true })
-  vim.system({ "git", "push" }, { text = true })
-  vim.notify("Staged, amended last commit, and pushed!", vim.log.levels.INFO)
+  local function notify_err(step, res)
+    local msg = (res.stderr and res.stderr ~= "" and res.stderr)
+      or (res.stdout and res.stdout ~= "" and res.stdout)
+      or ("exit code " .. tostring(res.code))
+    vim.schedule(function()
+      vim.notify(string.format("%s failed: %s", step, vim.trim(msg)), vim.log.levels.ERROR)
+    end)
+  end
+
+  vim.system({ "git", "add", "." }, { text = true }, function(add_res)
+    if add_res.code ~= 0 then
+      notify_err("git add", add_res)
+      return
+    end
+    vim.system({ "git", "commit", "--amend", "--no-edit" }, { text = true }, function(commit_res)
+      if commit_res.code ~= 0 then
+        notify_err("git commit --amend", commit_res)
+        return
+      end
+      vim.system({ "git", "push" }, { text = true }, function(push_res)
+        if push_res.code ~= 0 then
+          notify_err("git push", push_res)
+          return
+        end
+        vim.schedule(function()
+          vim.notify("Staged, amended last commit, and pushed!", vim.log.levels.INFO)
+        end)
+      end)
+    end)
+  end)
 end, { desc = "Stage all + Amend last commit + Push" })

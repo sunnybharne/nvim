@@ -1,7 +1,17 @@
-# Repository instructions
+# Repository Instructions
 
-- Use simple code and plain words. Cut filler, repetition, and stock AI phrases.
-- Keep only what is needed today. Reuse existing files and remove duplicates.
-- Use one `main.tf` per component, no modules. Keep deployment tools separate.
-- Put scoped IaC inputs under `parameters/papliba/`, following the management group and subscription.
-- Work on `main`. Test and push without asking. Never create feature branches.
+This is a public Neovim configuration repository (`lazy.nvim`-based) with companion dotfiles and an installer script.
+
+## Structure
+- `init.lua`: Entrypoint loading options, colorscheme, keymaps, and `lazy.nvim`.
+- `lua/config/`: Core options, keymaps, and plugin manager bootstrap.
+- `lua/plugins/`: Individual `lazy.nvim` plugin specifications.
+- `lua/snippets/`: Custom LuaSnip snippet definitions (never commit personal emails, internal org/resource names, or secrets).
+- `dotfiles/`: Shared terminal/tmux dotfiles (`.tmux.conf`, `.ghostty`).
+- `install.sh`: macOS bootstrap script (keep remote scripts commit-pinned and checksum-verified).
+- `servers.json`: MCP server template (use `$HOME`/placeholder paths and pinned package versions).
+
+## Guidelines
+- Keep plugin specs minimal and avoid overlapping `<leader>` keymaps across plugins.
+- Guard optional extensions and external calls with `pcall` or explicit exit-code checks.
+- Validate Lua syntax (`luajit -bl <file> /dev/null` or `nvim --headless`), shell scripts (`bash -n install.sh`), and JSON (`python3 -m json.tool servers.json`) before committing.
