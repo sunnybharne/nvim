@@ -6,6 +6,10 @@ return {
       "nvim-lua/plenary.nvim",
       "nvim-tree/nvim-web-devicons",
       "nvim-telescope/telescope-ui-select.nvim",
+      {
+        "nvim-telescope/telescope-fzf-native.nvim",
+        build = "make",
+      },
     },
     lazy = false,
     keys = {
@@ -66,16 +70,16 @@ return {
           },
           file_ignore_patterns = {
             "node_modules/",
-            ".git/",
+            "%.git/",
             "target/",
             "dist/",
             "build/",
-            ".next/",
-            ".nuxt/",
+            "%.next/",
+            "%.nuxt/",
             "coverage/",
-            ".nyc_output/",
-            "*.min.js",
-            "*.min.css",
+            "%.nyc_output/",
+            "%.min%.js$",
+            "%.min%.css$",
           },
           vimgrep_arguments = {
             "rg",
@@ -111,14 +115,9 @@ return {
         },
       })
 
-      -- Load extensions
-      telescope.load_extension("fzf")
-      telescope.load_extension("ui-select")
+      -- Load extensions safely
+      pcall(telescope.load_extension, "fzf")
+      pcall(telescope.load_extension, "ui-select")
     end,
-  },
-  {
-    "nvim-telescope/telescope-fzf-native.nvim",
-    build = "make",
-    lazy = true,
   },
 }

@@ -1,18 +1,69 @@
 #!/bin/bash
+set -euo pipefail
+
+# Pinned installer commits and verified SHA-256 digests
+HOMEBREW_INSTALL_COMMIT="1df8e3f87f3a84ebc3ec2ebde1e17fcd44909b68"
+HOMEBREW_INSTALL_SHA256="1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
+OH_MY_ZSH_INSTALL_COMMIT="85eb471f60886ff4344dc7ede65b247640ccb287"
+OH_MY_ZSH_INSTALL_SHA256="3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef"
+CLAUDE_CODE_VERSION="${CLAUDE_CODE_VERSION:-2.1.358}"
+
+download_verified_script() {
+    local url="$1"
+    local expected_sha256="$2"
+    local tmp_script
+    tmp_script="$(mktemp)"
+
+    if ! curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp_script" "$url"; then
+        rm -f "$tmp_script"
+        echo "✗ Failed to download installer from $url" >&2
+        return 1
+    fi
+
+    if [ ! -s "$tmp_script" ]; then
+        rm -f "$tmp_script"
+        echo "✗ Downloaded installer is empty: $url" >&2
+        return 1
+    fi
+
+    local actual_sha256
+    actual_sha256="$(shasum -a 256 "$tmp_script" | awk '{print $1}')"
+    if [ "$actual_sha256" != "$expected_sha256" ]; then
+        rm -f "$tmp_script"
+        echo "✗ Checksum mismatch for $url (expected $expected_sha256, got $actual_sha256)" >&2
+        return 1
+    fi
+
+    printf '%s\n' "$tmp_script"
+}
 
 # Install Homebrew if not already installed
 if ! command -v brew &> /dev/null; then
     echo "Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    
-    # Add Homebrew to PATH for the current session
-    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-    
+    HOMEBREW_URL="https://raw.githubusercontent.com/Homebrew/install/${HOMEBREW_INSTALL_COMMIT}/install.sh"
+    HOMEBREW_SCRIPT="$(download_verified_script "$HOMEBREW_URL" "$HOMEBREW_INSTALL_SHA256")"
+    /bin/bash "$HOMEBREW_SCRIPT"
+    rm -f "$HOMEBREW_SCRIPT"
+
+    # Add Homebrew to PATH for the current session (Apple Silicon or Intel)
+    if [ -x /opt/homebrew/bin/brew ]; then
+        BREW_BIN="/opt/homebrew/bin/brew"
+    elif [ -x /usr/local/bin/brew ]; then
+        BREW_BIN="/usr/local/bin/brew"
+    else
+        BREW_BIN="$(command -v brew)"
+    fi
+    if ! grep -Fq "eval \"\$($BREW_BIN shellenv)\"" ~/.zprofile 2>/dev/null; then
+        printf 'eval "$(%s shellenv)"\n' "$BREW_BIN" >> ~/.zprofile
+    fi
+    eval "$("$BREW_BIN" shellenv)"
+
     echo "✓ Homebrew installed successfully!"
 else
     echo "✓ Homebrew is already installed"
 fi
+
+BREW_PREFIX="$(brew --prefix)"
 
 # Install Git if not already installed
 if ! command -v git &> /dev/null; then
@@ -99,13 +150,13 @@ echo "Installing additional AI CLI tools..."
 
 # Claude CLI (optional)
 if ! command -v claude &> /dev/null; then
-    echo "Installing Claude CLI..."
+    echo "Installing Claude CLI (@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION})..."
     if command -v npm &> /dev/null; then
-        if npm install -g @anthropic-ai/claude-code 2>/dev/null; then
+        if npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" 2>/dev/null; then
             echo "✓ Claude CLI installed successfully!"
         else
             echo "ℹ️  Claude CLI installation failed (this is optional)"
-            echo "ℹ️  You can install it manually with: npm install -g @anthropic-ai/claude-code"
+            echo "ℹ️  You can install it manually with: npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
         fi
     else
         echo "ℹ️  Skipping Claude CLI (npm not available)"
@@ -126,7 +177,10 @@ fi
 # Install Oh My Zsh if not already installed
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
     echo "Installing Oh My Zsh..."
-    sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+    OH_MY_ZSH_URL="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/${OH_MY_ZSH_INSTALL_COMMIT}/tools/install.sh"
+    OH_MY_ZSH_SCRIPT="$(download_verified_script "$OH_MY_ZSH_URL" "$OH_MY_ZSH_INSTALL_SHA256")"
+    sh "$OH_MY_ZSH_SCRIPT" --unattended --keep-zshrc
+    rm -f "$OH_MY_ZSH_SCRIPT"
     echo "✓ Oh My Zsh installed successfully!"
 else
     echo "✓ Oh My Zsh is already installed"
@@ -135,10 +189,15 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Set zsh as default shell if it isn't already
-if [ "$SHELL" != "$(which zsh)" ]; then
-    echo "Setting zsh as default shell..."
-    chsh -s $(which zsh)
-    echo "✓ Zsh set as default shell"
+ZSH_PATH="$(command -v zsh)"
+if [ "$SHELL" != "$ZSH_PATH" ]; then
+    if grep -Fxq "$ZSH_PATH" /etc/shells; then
+        echo "Setting zsh as default shell..."
+        chsh -s "$ZSH_PATH"
+        echo "✓ Zsh set as default shell"
+    else
+        echo "⚠️  $ZSH_PATH is not listed in /etc/shells; add it first before running chsh"
+    fi
 else
     echo "✓ Zsh is already the default shell"
 fi
@@ -147,7 +206,6 @@ fi
 echo "Installing Nerd Fonts..."
 if ! brew list --cask font-meslo-lg-nerd-font &> /dev/null; then
     echo "Installing MesloLGS Nerd Font..."
-    brew tap homebrew/cask-fonts
     brew install --cask font-meslo-lg-nerd-font
     echo "✓ MesloLGS Nerd Font installed successfully!"
 else
@@ -231,8 +289,8 @@ if [ -f "/Applications/Ghostty.app/Contents/MacOS/ghostty" ]; then
     echo "Setting up Ghostty command line tool..."
     
     # Create symlink for command line access (using homebrew's bin directory)
-    if [ ! -f "/opt/homebrew/bin/ghostty" ]; then
-        ln -sf /Applications/Ghostty.app/Contents/MacOS/ghostty /opt/homebrew/bin/ghostty
+    if [ ! -e "${BREW_PREFIX}/bin/ghostty" ]; then
+        ln -sf /Applications/Ghostty.app/Contents/MacOS/ghostty "${BREW_PREFIX}/bin/ghostty"
         echo "✓ Ghostty command line tool linked"
     else
         echo "✓ Ghostty command line tool already available"
@@ -296,9 +354,13 @@ if ls /Applications/AeroSpace.app &> /dev/null; then
     echo "Starting Aerospace..."
     open /Applications/AeroSpace.app
     
-    # Add Aerospace to login items
-    osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/AeroSpace.app", hidden:false}'
-    echo "✓ Aerospace started and added to login items"
+    # Add Aerospace to login items if not already present
+    if ! osascript -e 'tell application "System Events" to get the name of every login item' 2>/dev/null | grep -Fq "AeroSpace"; then
+        osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/AeroSpace.app", hidden:false}'
+        echo "✓ Aerospace started and added to login items"
+    else
+        echo "✓ Aerospace started (already in login items)"
+    fi
 fi
 
 echo ""
